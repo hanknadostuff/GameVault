@@ -1,0 +1,734 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameVault | Free Games</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0b0d14;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #121522;
+  padding: 22px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #252a3c;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  color: #65a6ff;
+}
+
+.logo span {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 20px;
+}
+
+nav a {
+  color: #b8bfd2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+nav a:hover {
+  color: #65a6ff;
+}
+
+.hero {
+  padding: 65px 7%;
+  background: linear-gradient(120deg, #182b50, #17172e, #0b0d14);
+}
+
+.hero h1 {
+  font-size: clamp(35px, 6vw, 55px);
+  margin-bottom: 15px;
+}
+
+.hero h1 span {
+  color: #65a6ff;
+}
+
+.hero p {
+  color: #b5bdd1;
+  font-size: 17px;
+  margin-bottom: 25px;
+}
+
+.search {
+  width: min(500px, 100%);
+  padding: 15px;
+  border: 1px solid #39415b;
+  background: #101522;
+  color: white;
+  border-radius: 9px;
+  outline: none;
+  font-size: 16px;
+}
+
+.search:focus {
+  border-color: #65a6ff;
+}
+
+main {
+  padding: 35px 7%;
+}
+
+.categories {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 35px;
+}
+
+.category {
+  padding: 10px 18px;
+  border: 1px solid #343b52;
+  background: #171b29;
+  color: #c6cce0;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.category.active,
+.category:hover {
+  background: #347ce5;
+  color: white;
+  border-color: #347ce5;
+}
+
+.section-title {
+  font-size: 25px;
+  margin-bottom: 20px;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 20px;
+}
+
+.game-card {
+  background: #171b29;
+  border: 1px solid #292f42;
+  border-radius: 13px;
+  overflow: hidden;
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.game-card:hover {
+  transform: translateY(-5px);
+  border-color: #65a6ff;
+}
+
+.game-art {
+  height: 145px;
+  display: grid;
+  place-items: center;
+  font-size: 65px;
+}
+
+.game-info {
+  padding: 17px;
+}
+
+.game-info h3 {
+  margin-bottom: 8px;
+}
+
+.game-info p {
+  color: #9da7bd;
+  font-size: 13px;
+}
+
+.game-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+}
+
+.play-label {
+  color: #65a6ff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.favorite {
+  background: none;
+  border: none;
+  color: #aab2c5;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.favorite.saved {
+  color: #ffcf57;
+}
+
+.empty {
+  color: #929bad;
+  padding: 25px 0;
+}
+
+footer {
+  margin-top: 65px;
+  padding: 30px;
+  text-align: center;
+  border-top: 1px solid #252a3c;
+  color: #858da2;
+}
+
+/* Game window */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(0,0,0,.94);
+  padding: 20px;
+  overflow: auto;
+}
+
+.modal.open {
+  display: block;
+}
+
+.game-window {
+  max-width: 850px;
+  margin: 25px auto;
+  background: #151a28;
+  padding: 25px;
+  border: 1px solid #343d57;
+  border-radius: 15px;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+.game-header button,
+.action-button {
+  padding: 10px 16px;
+  background: #347ce5;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+#gameArea {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #0b0e17;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+canvas {
+  max-width: 100%;
+  background: #101a22;
+  border-radius: 8px;
+}
+
+.game-controls {
+  margin-top: 15px;
+  color: #abb4c9;
+  line-height: 1.8;
+}
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  width: min(360px, 100%);
+}
+
+.tile {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #29344a;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.tile.filled {
+  background: #347ce5;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 65px);
+  gap: 8px;
+  justify-content: center;
+}
+
+.memory-card {
+  width: 65px;
+  height: 65px;
+  border: none;
+  border-radius: 8px;
+  background: #347ce5;
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+@media(max-width:600px) {
+  header {
+    padding: 18px;
+  }
+  nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .hero, main {
+    padding: 35px 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">GAME<span>VAULT</span></div>
+  <nav>
+    <a onclick="showAll()">Home</a>
+    <a onclick="showFavorites()">Favorites</a>
+    <a onclick="showRecent()">Recently Played</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>PLAY MORE.<br><span>WORRY LESS.</span></h1>
+  <p>Your personal library of free browser games.</p>
+  <input class="search" id="search"
+    placeholder="Search for games..."
+    oninput="renderGames()">
+</section>
+
+<main>
+  <div class="categories" id="categories">
+    <button class="category active" onclick="setCategory('All',this)">All Games</button>
+    <button class="category" onclick="setCategory('Arcade',this)">Arcade</button>
+    <button class="category" onclick="setCategory('Puzzle',this)">Puzzle</button>
+    <button class="category" onclick="setCategory('Memory',this)">Memory</button>
+  </div>
+
+  <h2 class="section-title" id="sectionTitle">Popular Games</h2>
+  <div class="games" id="games"></div>
+</main>
+
+<footer>
+  GAMEVAULT © 2026 · Made for gamers.
+</footer>
+
+<div class="modal" id="modal">
+  <div class="game-window">
+    <div class="game-header">
+      <h2 id="gameTitle">Game</h2>
+      <div>
+        <button onclick="fullscreenGame()">Fullscreen</button>
+        <button onclick="closeGame()">✕</button>
+      </div>
+    </div>
+
+    <div id="gameArea"></div>
+    <div class="game-controls" id="controls"></div>
+  </div>
+</div>
+
+<script>
+const gameList = [
+  {id:'snake',name:'Snake',category:'Arcade',emoji:'🐍',color:'#173e32',description:'Eat food and grow longer.'},
+  {id:'2048',name:'2048',category:'Puzzle',emoji:'🔢',color:'#473a68',description:'Combine tiles to reach 2048.'},
+  {id:'memory',name:'Memory Match',category:'Memory',emoji:'🧠',color:'#663b53',description:'Find matching pairs of cards.'}
+];
+
+let favorites = JSON.parse(localStorage.getItem('gv-favorites') || '[]');
+let recent = JSON.parse(localStorage.getItem('gv-recent') || '[]');
+let category = 'All';
+let view = 'all';
+let activeGame = null;
+let cleanupGame = null;
+
+function renderGames() {
+  const query = document.getElementById('search').value.toLowerCase();
+
+  let filtered = gameList.filter(g => {
+    const matchesSearch = g.name.toLowerCase().includes(query) ||
+      g.category.toLowerCase().includes(query);
+    const matchesCategory = category === 'All' || g.category === category;
+    const matchesView = view === 'all' ||
+      (view === 'favorites' && favorites.includes(g.id)) ||
+      (view === 'recent' && recent.includes(g.id));
+
+    return matchesSearch && matchesCategory && matchesView;
+  });
+
+  const container = document.getElementById('games');
+
+  container.innerHTML = filtered.map(g => `
+    <div class="game-card" onclick="playGame('${g.id}')">
+      <div class="game-art" style="background:${g.color}">
+        ${g.emoji}
+      </div>
+      <div class="game-info">
+        <h3>${g.name}</h3>
+        <p>${g.description}</p>
+        <div class="game-bottom">
+          <span class="play-label">PLAY NOW →</span>
+          <button class="favorite ${favorites.includes(g.id)?'saved':''}"
+            onclick="toggleFavorite(event,'${g.id}')">
+            ${favorites.includes(g.id)?'★':'☆'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  if (!filtered.length) {
+    container.innerHTML = '<p class="empty">No games found. Try another search!</p>';
+  }
+}
+
+function setCategory(value,button) {
+  category = value;
+  view = 'all';
+  document.querySelectorAll('.category').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  document.getElementById('sectionTitle').textContent = value === 'All' ? 'Popular Games' : value + ' Games';
+  renderGames();
+}
+
+function showAll() {
+  view = 'all';
+  category = 'All';
+  document.getElementById('search').value = '';
+  document.getElementById('sectionTitle').textContent = 'Popular Games';
+  document.querySelectorAll('.category').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderGames();
+}
+
+function showFavorites() {
+  view = 'favorites';
+  category = 'All';
+  document.getElementById('sectionTitle').textContent = 'Your Favorites';
+  document.querySelectorAll('.category').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderGames();
+}
+
+function showRecent() {
+  view = 'recent';
+  category = 'All';
+  document.getElementById('sectionTitle').textContent = 'Recently Played';
+  document.querySelectorAll('.category').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderGames();
+}
+
+function toggleFavorite(event,id) {
+  event.stopPropagation();
+  if(favorites.includes(id)) {
+    favorites = favorites.filter(x=>x!==id);
+  } else {
+    favorites.push(id);
+  }
+  localStorage.setItem('gv-favorites',JSON.stringify(favorites));
+  renderGames();
+}
+
+function playGame(id) {
+  closeGame();
+  activeGame = id;
+
+  const game = gameList.find(g=>g.id===id);
+  document.getElementById('gameTitle').textContent = game.name;
+  document.getElementById('modal').classList.add('open');
+
+  recent = [id,...recent.filter(x=>x!==id)].slice(0,10);
+  localStorage.setItem('gv-recent',JSON.stringify(recent));
+
+  if(id==='snake') startSnake();
+  if(id==='2048') start2048();
+  if(id==='memory') startMemory();
+}
+
+function closeGame() {
+  if(cleanupGame) cleanupGame();
+  cleanupGame = null;
+  document.getElementById('modal').classList.remove('open');
+  activeGame = null;
+}
+
+function fullscreenGame() {
+  document.querySelector('.game-window').requestFullscreen?.();
+}
+
+/* SNAKE */
+
+function startSnake() {
+  const area = document.getElementById('gameArea');
+  area.innerHTML = '<canvas id="snakeCanvas" width="400" height="400"></canvas><p id="snakeScore">Score: 0</p>';
+
+  document.getElementById('controls').textContent =
+    'Use WASD or your arrow keys to move. Press Enter to restart.';
+
+  const canvas = document.getElementById('snakeCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let snake, food, direction, nextDirection, score, timer, over;
+
+  function reset() {
+    snake = [{x:10,y:10}];
+    food = {x:15,y:10};
+    direction = {x:1,y:0};
+    nextDirection = {x:1,y:0};
+    score = 0;
+    over = false;
+    clearInterval(timer);
+    timer = setInterval(update,110);
+    draw();
+  }
+
+  function draw() {
+    ctx.fillStyle='#101a22';
+    ctx.fillRect(0,0,400,400);
+
+    ctx.fillStyle='#65a6ff';
+    snake.forEach(p=>ctx.fillRect(p.x*20+1,p.y*20+1,18,18));
+
+    ctx.fillStyle='#ff6868';
+    ctx.fillRect(food.x*20+3,food.y*20+3,14,14);
+    document.getElementById('snakeScore').textContent='Score: '+score;
+  }
+
+  function update() {
+    if(over)return;
+
+    direction = nextDirection;
+    const head = {
+      x:snake[0].x+direction.x,
+      y:snake[0].y+direction.y
+    };
+
+    if(head.x<0 || head.x>=20 || head.y<0 || head.y>=20 ||
+      snake.some(p=>p.x===head.x && p.y===head.y)) {
+      over=true;
+      clearInterval(timer);
+      document.getElementById('snakeScore').textContent='Game Over! Score: '+score+' — Press Enter to restart.';
+      return;
+    }
+
+    snake.unshift(head);
+
+    if(head.x===food.x && head.y===food.y) {
+      score+=10;
+      do {
+        food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
+      } while(snake.some(p=>p.x===food.x && p.y===food.y));
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  function key(e) {
+    const keys = {
+      ArrowUp:[0,-1],w:[0,-1],
+      ArrowDown:[0,1],s:[0,1],
+      ArrowLeft:[-1,0],a:[-1,0],
+      ArrowRight:[1,0],d:[1,0]
+    };
+
+    if(e.key==='Enter' && over) reset();
+
+    const d=keys[e.key];
+    if(d) {
+      e.preventDefault();
+      if(d[0]!==-direction.x || d[1]!==-direction.y)
+        nextDirection={x:d[0],y:d[1]};
+    }
+  }
+
+  window.addEventListener('keydown',key);
+  reset();
+
+  cleanupGame=()=>{
+    clearInterval(timer);
+    window.removeEventListener('keydown',key);
+  };
+}
+
+/* 2048 */
+
+function start2048() {
+  const area=document.getElementById('gameArea');
+  area.innerHTML='<div><h2 id="score2048">Score: 0</h2><div class="tile-grid" id="tileGrid"></div><button class="action-button" onclick="start2048()">Restart</button></div>';
+  document.getElementById('controls').textContent='Use your arrow keys to combine matching numbers.';
+
+  let board=Array(16).fill(0);
+  let score=0;
+  let ended=false;
+
+  function spawn() {
+    const empty=board.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+    if(empty.length) board[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4;
+  }
+
+  function draw() {
+    document.getElementById('tileGrid').innerHTML=board.map(v=>
+      `<div class="tile ${v?'filled':''}">${v||''}</div>`
+    ).join('');
+    document.getElementById('score2048').textContent='Score: '+score;
+  }
+
+  function move(key) {
+    if(ended)return;
+    let old=board.join(',');
+    let next=board.slice();
+
+    for(let line=0;line<4;line++) {
+      let indexes=[];
+      for(let i=0;i<4;i++) {
+        if(key==='ArrowLeft') indexes.push(line*4+i);
+        if(key==='ArrowRight') indexes.push(line*4+3-i);
+        if(key==='ArrowUp') indexes.push(i*4+line);
+        if(key==='ArrowDown') indexes.push((3-i)*4+line);
+      }
+
+      let values=indexes.map(i=>board[i]).filter(v=>v);
+      let merged=[];
+      for(let i=0;i<values.length;i++) {
+        if(values[i]===values[i+1]) {
+          merged.push(values[i]*2);
+          score+=values[i]*2;
+          i++;
+        } else merged.push(values[i]);
+      }
+      while(merged.length<4) merged.push(0);
+      indexes.forEach((idx,i)=>next[idx]=merged[i]);
+    }
+
+    if(next.join(',')!==old) {
+      board=next;
+      spawn();
+      draw();
+      if(!board.includes(0) && !canMove()) {
+        ended=true;
+        document.getElementById('controls').textContent='No more moves! Press Restart to play again.';
+      }
+    }
+  }
+
+  function canMove() {
+    for(let r=0;r<4;r++)for(let c=0;c<4;c++) {
+      const i=r*4+c;
+      if(c<3 && board[i]===board[i+1])return true;
+      if(r<3 && board[i]===board[i+4])return true;
+    }
+    return false;
+  }
+
+  function key(e) {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      move(e.key);
+    }
+  }
+
+  window.addEventListener('keydown',key);
+  spawn();spawn();draw();
+  cleanupGame=()=>window.removeEventListener('keydown',key);
+}
+
+/* MEMORY */
+
+function startMemory() {
+  const area=document.getElementById('gameArea');
+  area.innerHTML='<div><h2 id="memoryScore">Find all the pairs!</h2><div class="memory-grid" id="memoryGrid"></div></div>';
+
+  document.getElementById('controls').textContent='Click two cards to find matching pairs.';
+
+  const symbols=['🍎','🚀','🐱','⚽','🎮','🌟','🍕','🐸'];
+  let cards=[...symbols,...symbols].sort(()=>Math.random()-.5);
+  let flipped=[];
+  let matched=[];
+  let moves=0;
+  let locked=false;
+
+  function draw() {
+    document.getElementById('memoryGrid').innerHTML=cards.map((v,i)=>
+      `<button class="memory-card" data-index="${i}">${matched.includes(i)||flipped.includes(i)?v:'?'}</button>`
+    ).join('');
+
+    document.getElementById('memoryScore').textContent=
+      matched.length===16?'You won in '+moves+' moves!':'Moves: '+moves+' | Pairs: '+matched.length/2+'/8';
+
+    document.querySelectorAll('.memory-card').forEach(b=>{
+      b.addEventListener('click',()=>flip(Number(b.dataset.index)));
+    });
+  }
+
+  function flip(i) {
+    if(locked||matched.includes(i)||flipped.includes(i))return;
+    flipped.push(i);
+
+    if(flipped.length===2) {
+      moves++;
+      if(cards[flipped[0]]===cards[flipped[1]]) {
+        matched.push(...flipped);
+        flipped=[];
+      } else {
+        locked=true;
+        draw();
+        setTimeout(()=>{
+          flipped=[];
+          locked=false;
+          draw();
+        },750);
+        return;
+      }
+    }
+    draw();
+  }
+
+  draw();
+  cleanupGame=()=>{};
+}
+
+renderGames();
+</script>
+
+</body>
+</html>
